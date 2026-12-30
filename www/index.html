@@ -1,1 +1,371 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مصاريف الطريق</title>
+  <style>
+    :root { --bg:#0f1115; --card:#171a21; --card2:#12151c; --txt:#eef1f6; --muted:#9aa3b2; --acc:#22c55e; --err:#ef4444; --warn:#f59e0b; --b:#262b36; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:10px; font-size:13px; }
+    .wrap { max-width:920px; margin:auto; display:grid; gap:8px; }
+    .top,.card,.bal { background:var(--card); border:1px solid var(--b); border-radius:10px; padding:9px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+    .tab { padding:5px 10px; border-radius:7px; border:1px solid var(--b); background:var(--card2); color:var(--muted); cursor:pointer; font-size:12px; }
+    .tab.active { background:#1e293b; color:var(--txt); border-color:#3b82f6; font-weight:700; }
+    .balances { display:grid; grid-template-columns:repeat(4,minmax(110px,1fr)); gap:6px; }
+    .bal small { color:var(--muted); display:block; font-size:11px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; align-items:center; }
+    input,select,button { height:32px; padding:0 8px; border-radius:7px; border:1px solid var(--b); background:var(--card2); color:var(--txt); font-size:12px; width:100%; }
+    button { background:var(--acc); color:#07130b; font-weight:700; border:none; cursor:pointer; }
+    button.sec { background:#222733; color:var(--txt); border:1px solid var(--b); }
+    button.del { background:#2b171b; color:#fca5a5; border:1px solid #5c242c; width:auto; height:24px; padding:0 7px; font-size:11px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+    th,td { padding:6px; border-bottom:1px solid var(--b); text-align:right; white-space:nowrap; }
+    th { color:var(--muted); }
+    .in{color:var(--acc)} .out{color:var(--err)} .hidden{display:none!important}
+    .tree { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+    .box { background:var(--card2); border:1px solid var(--b); border-radius:8px; padding:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .chip { background:var(--card); border:1px solid var(--b); border-radius:99px; padding:2px 8px; font-size:11px; display:inline-flex; gap:5px; align-items:center; }
+    .chip button { width:auto; height:auto; padding:0; background:none; color:#f87171; }
+    .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .actions > * { flex:1 1 130px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <strong>مصاريف الطريق</strong>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="tx">الحركات</button>
+        <button type="button" class="tab" data-tab="stats">الإحصائيات</button>
+        <button type="button" class="tab" data-tab="settings">الإعدادات والأرصدة</button>
+      </div>
+    </div>
+
+    <div class="balances" id="balancesBar"></div>
+
+    <section id="tab-tx" class="card">
+      <form id="txForm" class="row">
+        <select id="type"><option value="out">مصروف</option><option value="in">دخل</option></select>
+        <input id="amount" type="number" step="0.01" min="0.01" placeholder="المبلغ (ج.م)" required />
+        <select id="method"><option value="Cash">كاش</option><option value="Voda">فودافون كاش</option><option value="Debit">ديبت</option></select>
+        <select id="category"></select>
+        <select id="subCategory"></select>
+        <input id="txDate" type="datetime-local" title="تاريخ ووقت الحركة" />
+        <input id="note" type="text" placeholder="ملاحظة" />
+        <button type="submit">إضافة</button>
+      </form>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>القسم / الفرعي</th>
+              <th>الوسيلة</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>ملاحظة</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-stats" class="card hidden">
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="sec" data-period="day">يومي</button>
+        <button type="button" class="sec" data-period="week">أسبوعي</button>
+        <button type="button" class="sec" data-period="month">شهري</button>
+      </div>
+      <div id="statsBox"></div>
+    </section>
+
+    <section id="tab-settings" class="card hidden">
+      <div style="font-weight:700;margin-bottom:6px">الأرصدة الافتتاحية (ج.م)</div>
+      <div class="row">
+        <input id="openCash" type="number" step="0.01" placeholder="كاش" />
+        <input id="openVoda" type="number" step="0.01" placeholder="فودافون كاش" />
+        <input id="openDebit" type="number" step="0.01" placeholder="ديبت" />
+        <button type="button" id="saveOpeningBtn">حفظ الأرصدة</button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--b);margin:12px 0" />
+
+      <div style="font-weight:700;margin-bottom:6px">إضافة قسم رئيسي</div>
+      <div class="row">
+        <input id="newCatInput" type="text" placeholder="مثال: البيت، المحل" />
+        <button type="button" class="sec" id="addCatBtn">إضافة رئيسي</button>
+      </div>
+
+      <div style="font-weight:700;margin:10px 0 6px">إضافة قسم فرعي داخل قسم</div>
+      <div class="row">
+        <select id="subCatParent"></select>
+        <input id="newSubCatInput" type="text" placeholder="مثال: كهرباء، تموين، بضاعة" />
+        <button type="button" id="addSubCatBtn">إضافة فرعي</button>
+      </div>
+
+      <div class="tree" id="catTree"></div>
+
+      <div class="actions">
+        <button type="button" class="sec" id="exportCsvBtn">تصدير CSV</button>
+        <button type="button" class="sec" id="exportJsonBtn">نسخة احتياطية JSON</button>
+        <label class="tab" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0">
+          استيراد JSON
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      const KEY = 'road_cashflow_compact_v5';
+      const DEFAULT_TREE = {
+        'البيت': ['فواتير', 'تموين', 'صيانة'],
+        'المحل': ['بضاعة', 'إيجار', 'كهرباء'],
+        'السيارة': ['بنزين', 'غسيل']
+      };
+      const LABELS = { Cash: 'كاش', Voda: 'فودافون كاش', Debit: 'ديبت' };
+      let period = 'day';
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY) || localStorage.getItem('road_cashflow_compact_v4') || localStorage.getItem('road_cashflow_compact_v3');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
+      const init = load() || {};
+      let state = {
+        opening: { Cash: Number(init.opening && init.opening.Cash) || 0, Voda: Number(init.opening && init.opening.Voda) || 0, Debit: Number(init.opening && init.opening.Debit) || 0 },
+        categories: (init.categories && !Array.isArray(init.categories) && typeof init.categories === 'object') ? init.categories : JSON.parse(JSON.stringify(DEFAULT_TREE)),
+        items: Array.isArray(init.items) ? init.items : []
+      };
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+      const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      function formatTxDate(ts) {
+        const d = new Date(ts || Date.now());
+        if (isNaN(d.getTime())) return '-';
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function toInputDateValue(d = new Date()) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function syncSelects() {
+        const cats = Object.keys(state.categories);
+        const catSel = document.getElementById('category');
+        const subSel = document.getElementById('subCategory');
+        const parentSel = document.getElementById('subCatParent');
+        const prevCat = catSel.value;
+        const prevParent = parentSel.value;
+
+        catSel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (cats.includes(prevCat)) catSel.value = prevCat;
+
+        parentSel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (cats.includes(prevParent)) parentSel.value = prevParent;
+
+        const active = catSel.value || cats[0] || '';
+        const subs = state.categories[active] || [];
+        subSel.innerHTML = `<option value="">بدون فرعي</option>` + subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      }
+
+      function renderTree() {
+        const cats = Object.keys(state.categories);
+        document.getElementById('catTree').innerHTML = cats.map(cat => {
+          const subs = state.categories[cat] || [];
+          return `<div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${esc(cat)}</strong>
+              ${cats.length > 1 ? `<button type="button" class="del" data-del-cat="${esc(cat)}">حذف</button>` : ''}
+            </div>
+            <div class="chips">
+              ${subs.map(s => `<span class="chip">${esc(s)} <button type="button" data-del-sub-cat="${esc(cat)}" data-del-sub="${esc(s)}">×</button></span>`).join('') || '<small style="color:var(--muted)">لا يوجد فروع</small>'}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderBalances() {
+        const cur = { Cash: state.opening.Cash, Voda: state.opening.Voda, Debit: state.opening.Debit };
+        state.items.forEach(it => { cur[it.method] = (cur[it.method] || 0) + (it.type === 'in' ? it.amount : -it.amount); });
+        const total = cur.Cash + cur.Voda + cur.Debit;
+        document.getElementById('balancesBar').innerHTML = [
+          ['الإجمالي', total], ['كاش', cur.Cash], ['فودافون كاش', cur.Voda], ['ديبت', cur.Debit]
+        ].map(([l, v]) => `<div class="bal"><small>${l}</small><strong class="${v>=0?'in':'out'}">${fmt(v)}</strong></div>`).join('');
+      }
+
+      function renderTx() {
+        const sorted = state.items.slice().sort((a, b) => (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0));
+        document.getElementById('txBody').innerHTML = sorted.length ? sorted.map(it => `
+          <tr>
+            <td class="${it.type}">${it.type === 'in' ? 'دخل' : 'مصروف'}</td>
+            <td>${esc(it.category)}${it.subCategory ? ' / ' + esc(it.subCategory) : ''}</td>
+            <td>${LABELS[it.method] || it.method}</td>
+            <td class="${it.type}">${it.type === 'in' ? '+' : '-'}${fmt(it.amount)}</td>
+            <td style="color:var(--muted)">${esc(formatTxDate(it.ts))}</td>
+            <td>${esc(it.note || '-')}</td>
+            <td><button type="button" class="del" data-del-tx="${it.id}">حذف</button></td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد حركات</td></tr>';
+      }
+
+      function renderStats() {
+        const now = new Date();
+        const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const minTs = period === 'day' ? startDay : period === 'week' ? startDay - 6 * 86400000 : new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const byCat = {};
+        let outSum = 0, inSum = 0;
+        state.items.forEach(it => {
+          const t = Date.parse(it.ts || 0);
+          if (t < minTs) return;
+          if (it.type === 'in') inSum += it.amount;
+          else {
+            outSum += it.amount;
+            byCat[it.category] = byCat[it.category] || { total: 0, subs: {} };
+            byCat[it.category].total += it.amount;
+            const sub = it.subCategory || 'عام';
+            byCat[it.category].subs[sub] = (byCat[it.category].subs[sub] || 0) + it.amount;
+          }
+        });
+        const rows = Object.keys(byCat).map(cat => {
+          const subs = Object.entries(byCat[cat].subs).map(([s, v]) => `${esc(s)}: ${fmt(v)}`).join(' | ');
+          return `<div class="box" style="margin-bottom:6px"><strong>${esc(cat)}: <span class="out">${fmt(byCat[cat].total)}</span></strong><div style="color:var(--muted);font-size:11px;margin-top:4px">${subs}</div></div>`;
+        }).join('');
+        document.getElementById('statsBox').innerHTML = `<div style="margin-bottom:8px">دخل: <strong class="in">${fmt(inSum)}</strong> | مصروف: <strong class="out">${fmt(outSum)}</strong></div>${rows || '<div style="color:var(--muted)">لا توجد مصاريف في الفترة</div>'}`;
+      }
+
+      function renderAll() {
+        document.getElementById('openCash').value = state.opening.Cash;
+        document.getElementById('openVoda').value = state.opening.Voda;
+        document.getElementById('openDebit').value = state.opening.Debit;
+        if (!document.getElementById('txDate').value) document.getElementById('txDate').value = toInputDateValue();
+        syncSelects(); renderTree(); renderBalances(); renderTx(); renderStats();
+      }
+
+      document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        ['tx','stats','settings'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== t));
+      }));
+
+      document.querySelectorAll('[data-period]').forEach(btn => btn.addEventListener('click', () => { period = btn.dataset.period; renderStats(); }));
+      document.getElementById('category').addEventListener('change', syncSelects);
+
+      document.getElementById('txForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('amount').value);
+        if (!amt || amt <= 0) return;
+        const rawDate = document.getElementById('txDate').value;
+        const chosenDate = rawDate ? new Date(rawDate) : new Date();
+        const ts = isNaN(chosenDate.getTime()) ? new Date().toISOString() : chosenDate.toISOString();
+        state.items.unshift({
+          id: 't_' + Date.now(),
+          type: document.getElementById('type').value,
+          amount: amt,
+          method: document.getElementById('method').value,
+          category: document.getElementById('category').value,
+          subCategory: document.getElementById('subCategory').value,
+          note: document.getElementById('note').value.trim(),
+          ts
+        });
+        document.getElementById('amount').value = '';
+        document.getElementById('note').value = '';
+        document.getElementById('txDate').value = toInputDateValue();
+        save(); renderAll();
+      });
+
+      document.getElementById('txBody').addEventListener('click', e => {
+        const b = e.target.closest('[data-del-tx]');
+        if (!b) return;
+        state.items = state.items.filter(x => x.id !== b.dataset.delTx);
+        save(); renderAll();
+      });
+
+      document.getElementById('saveOpeningBtn').addEventListener('click', () => {
+        state.opening = { Cash: Number(openCash.value)||0, Voda: Number(openVoda.value)||0, Debit: Number(openDebit.value)||0 };
+        save(); renderAll();
+      });
+
+      document.getElementById('addCatBtn').addEventListener('click', () => {
+        const name = newCatInput.value.trim();
+        if (!name) return;
+        if (!state.categories[name]) state.categories[name] = [];
+        newCatInput.value = '';
+        save(); renderAll();
+      });
+
+      document.getElementById('addSubCatBtn').addEventListener('click', () => {
+        const parent = subCatParent.value;
+        const sub = newSubCatInput.value.trim();
+        if (!parent || !sub) return;
+        state.categories[parent] = state.categories[parent] || [];
+        if (!state.categories[parent].includes(sub)) state.categories[parent].push(sub);
+        newSubCatInput.value = '';
+        save(); renderAll();
+      });
+
+      document.getElementById('catTree').addEventListener('click', e => {
+        const dc = e.target.closest('[data-del-cat]');
+        if (dc && Object.keys(state.categories).length > 1) { delete state.categories[dc.dataset.delCat]; save(); renderAll(); return; }
+        const ds = e.target.closest('[data-del-sub]');
+        if (ds) {
+          const c = ds.dataset.delSubCat;
+          state.categories[c] = (state.categories[c] || []).filter(s => s !== ds.dataset.delSub);
+          save(); renderAll();
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const headers = ['id', 'type', 'category', 'subCategory', 'method', 'amount', 'date', 'note'];
+        const rows = state.items.map(x => [x.id, x.type, x.category, x.subCategory || '', x.method, x.amount, formatTxDate(x.ts), x.note || '']
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'road-expenses.csv';
+        a.click();
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'road-expenses-backup.json';
+        a.click();
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const p = JSON.parse(String(reader.result || '{}'));
+            state = {
+              opening: { Cash: Number(p.opening && p.opening.Cash)||0, Voda: Number(p.opening && p.opening.Voda)||0, Debit: Number(p.opening && p.opening.Debit)||0 },
+              categories: (p.categories && typeof p.categories === 'object' && !Array.isArray(p.categories)) ? p.categories : JSON.parse(JSON.stringify(DEFAULT_TREE)),
+              items: Array.isArray(p.items) ? p.items : []
+            };
+            save(); renderAll();
+          } catch (_) { alert('ملف JSON غير صالح.'); }
+        };
+        reader.readAsText(file);
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
 
