@@ -5,83 +5,36 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>مصاريف الطريق</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --card2: #12151c;
-      --txt: #eef1f6;
-      --muted: #9aa3b2;
-      --acc: #22c55e;
-      --err: #ef4444;
-      --warn: #f59e0b;
-      --info: #38bdf8;
-      --b: #262b36;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--txt); padding: 10px; font-size: 13px; }
-    .wrap { max-width: 880px; margin: auto; display: grid; gap: 8px; }
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--b); border-radius: 10px; padding: 8px 10px; }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
-    .tabs, .seg { display: flex; gap: 4px; flex-wrap: wrap; }
-    .tab, .seg-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--b); background: var(--card2); color: var(--muted); cursor: pointer; font-size: 12px; }
-    .tab.active, .seg-btn.active { background: #1e293b; color: var(--txt); border-color: #3b82f6; font-weight: 700; }
-    .balances { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 6px; }
-    .bal { background: var(--card); border: 1px solid var(--b); border-radius: 8px; padding: 6px 8px; }
-    .bal small { color: var(--muted); font-size: 11px; display: block; }
-    .bal strong { font-size: 13px; }
-    .card { background: var(--card); border: 1px solid var(--b); border-radius: 10px; padding: 10px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; align-items: center; }
-    input, select, button { height: 32px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--b); background: var(--card2); color: var(--txt); font-size: 12px; width: 100%; }
-    button { background: var(--acc); color: #07130b; font-weight: 700; border: none; cursor: pointer; }
-    button.sec { background: #222733; color: var(--txt); border: 1px solid var(--b); font-weight: 500; }
-    button.del { background: #2b171b; color: #fca5a5; border: 1px solid #5c242c; width: auto; height: 24px; padding: 0 7px; font-size: 11px; }
-    .msg { min-height: 16px; font-size: 11px; color: var(--warn); margin-top: 5px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .toolbar > * { flex: 1 1 120px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 6px 6px; border-bottom: 1px solid var(--b); text-align: right; white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; }
-    td.note-col { white-space: normal; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-    .in { color: var(--acc); }
-    .out { color: var(--err); }
-    .warn-txt { color: var(--warn); }
-    .empty { text-align: center; color: var(--muted); padding: 14px; }
-    .stats-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-bottom: 8px; }
-    .kpi { background: var(--card2); border: 1px solid var(--b); border-radius: 8px; padding: 8px; }
-    .kpi small { color: var(--muted); font-size: 11px; display: block; }
-    .kpi strong { font-size: 14px; display: block; margin-top: 2px; }
-    .kpi em { font-style: normal; font-size: 10px; color: var(--muted); }
-    .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .focus-box { background: var(--card2); border: 1px solid var(--b); border-radius: 8px; padding: 9px; }
-    .focus-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
-    .badge { font-size: 10px; padding: 2px 6px; border-radius: 99px; background: #1e293b; color: var(--info); }
-    .sub-list { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--b); font-size: 11px; }
-    .sub-item { display: flex; justify-content: space-between; color: var(--muted); margin-top: 3px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .bar-row { margin-bottom: 6px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; gap: 6px; }
-    .bar-bg { height: 7px; background: #0c0e13; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--acc); }
-    .bar-fill.out { background: var(--err); }
-    .bar-fill.warn { background: var(--warn); }
-    .cat-manager { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
-    .cat-box { background: var(--card2); border: 1px solid var(--b); border-radius: 8px; padding: 8px; }
-    .cat-box-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1px solid var(--b); border-radius: 99px; padding: 2px 8px; font-size: 11px; }
-    .chip button { width: auto; height: auto; padding: 0; background: none; color: #f87171; }
-    .hidden { display: none !important; }
-    .actions-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .actions-inline > * { flex: 1 1 130px; }
-    .insight { background: #131924; border: 1px solid #26364d; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #dbeafe; margin-bottom: 8px; }
+    :root { --bg:#0f1115; --card:#171a21; --card2:#12151c; --txt:#eef1f6; --muted:#9aa3b2; --acc:#22c55e; --err:#ef4444; --warn:#f59e0b; --b:#262b36; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:10px; font-size:13px; }
+    .wrap { max-width:860px; margin:auto; display:grid; gap:8px; }
+    .top,.card,.bal { background:var(--card); border:1px solid var(--b); border-radius:10px; padding:9px; }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .tabs { display:flex; gap:4px; }
+    .tab { padding:5px 10px; border-radius:7px; border:1px solid var(--b); background:var(--card2); color:var(--muted); cursor:pointer; font-size:12px; }
+    .tab.active { background:#1e293b; color:var(--txt); border-color:#3b82f6; font-weight:700; }
+    .balances { display:grid; grid-template-columns:repeat(4,minmax(110px,1fr)); gap:6px; }
+    .bal small { color:var(--muted); display:block; font-size:11px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; align-items:center; }
+    input,select,button { height:32px; padding:0 8px; border-radius:7px; border:1px solid var(--b); background:var(--card2); color:var(--txt); font-size:12px; width:100%; }
+    button { background:var(--acc); color:#07130b; font-weight:700; border:none; cursor:pointer; }
+    button.sec { background:#222733; color:var(--txt); border:1px solid var(--b); }
+    button.del { background:#2b171b; color:#fca5a5; border:1px solid #5c242c; width:auto; height:24px; padding:0 7px; font-size:11px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+    th,td { padding:6px; border-bottom:1px solid var(--b); text-align:right; }
+    .in{color:var(--acc)} .out{color:var(--err)} .hidden{display:none!important}
+    .tree { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+    .box { background:var(--card2); border:1px solid var(--b); border-radius:8px; padding:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .chip { background:var(--card); border:1px solid var(--b); border-radius:99px; padding:2px 8px; font-size:11px; display:inline-flex; gap:5px; align-items:center; }
+    .chip button { width:auto; height:auto; padding:0; background:none; color:#f87171; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <div class="brand"><span class="dot"></span><span>مصاريف الطريق</span></div>
+      <strong>مصاريف الطريق</strong>
       <div class="tabs">
         <button type="button" class="tab active" data-tab="tx">الحركات</button>
         <button type="button" class="tab" data-tab="stats">الإحصائيات</button>
@@ -92,539 +45,248 @@
     <div class="balances" id="balancesBar"></div>
 
     <section id="tab-tx" class="card">
-      <form id="txForm" novalidate>
-        <div class="row">
-          <select id="type" aria-label="النوع">
-            <option value="out">مصروف</option>
-            <option value="in">دخل</option>
-          </select>
-          <input id="amount" type="number" step="0.01" min="0.01" placeholder="المبلغ (ج.م)" required />
-          <select id="method" aria-label="وسيلة الدفع">
-            <option value="Cash">كاش</option>
-            <option value="Voda">فودافون كاش</option>
-            <option value="Debit">ديبت</option>
-          </select>
-          <select id="category" aria-label="القسم الرئيسي"></select>
-          <select id="subCategory" aria-label="القسم الفرعي"></select>
-          <input id="note" type="text" placeholder="ملاحظة (اختياري)" />
-          <button type="submit" id="addBtn">إضافة</button>
-        </div>
-        <div class="msg" id="formMsg"></div>
+      <form id="txForm" class="row">
+        <select id="type"><option value="out">مصروف</option><option value="in">دخل</option></select>
+        <input id="amount" type="number" step="0.01" min="0.01" placeholder="المبلغ (ج.م)" required />
+        <select id="method"><option value="Cash">كاش</option><option value="Voda">فودافون كاش</option><option value="Debit">ديبت</option></select>
+        <select id="category"></select>
+        <select id="subCategory"></select>
+        <input id="note" type="text" placeholder="ملاحظة" />
+        <button type="submit">إضافة</button>
       </form>
-
-      <div class="toolbar">
-        <input id="searchInput" type="text" placeholder="بحث في الملاحظات أو القسم أو الفرعي..." />
-        <select id="filterType">
-          <option value="all">كل الأنواع</option>
-          <option value="out">مصاريف فقط</option>
-          <option value="in">دخل فقط</option>
-        </select>
-        <select id="filterMethod">
-          <option value="all">كل الوسائل</option>
-          <option value="Cash">كاش</option>
-          <option value="Voda">فودافون كاش</option>
-          <option value="Debit">ديبت</option>
-        </select>
-        <select id="filterCat">
-          <option value="all">كل الأقسام</option>
-        </select>
-      </div>
-
-      <div style="overflow-x:auto;">
+      <div style="overflow-x:auto">
         <table>
-          <thead>
-            <tr>
-              <th>النوع</th>
-              <th>القسم / الفرعي</th>
-              <th>الوسيلة</th>
-              <th>المبلغ</th>
-              <th>ملاحظة</th>
-              <th>الوقت</th>
-              <th></th>
-            </tr>
-          </thead>
+          <thead><tr><th>النوع</th><th>القسم / الفرعي</th><th>الوسيلة</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead>
           <tbody id="txBody"></tbody>
         </table>
       </div>
     </section>
 
     <section id="tab-stats" class="card hidden">
-      <div class="stats-top">
-        <div class="seg" role="group" aria-label="فترة الإحصائيات">
-          <button type="button" class="seg-btn active" data-period="day">يومي</button>
-          <button type="button" class="seg-btn" data-period="week">أسبوعي</button>
-          <button type="button" class="seg-btn" data-period="month">شهري</button>
-        </div>
-        <span id="periodRangeLabel" style="font-size:11px;color:var(--muted)"></span>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="sec" data-period="day">يومي</button>
+        <button type="button" class="sec" data-period="week">أسبوعي</button>
+        <button type="button" class="sec" data-period="month">شهري</button>
       </div>
-
-      <div class="insight" id="smartInsight"></div>
-      <div class="kpi-grid" id="periodKpis"></div>
-      <div class="focus-grid" id="coreSplitGrid"></div>
-
-      <div class="stats-grid">
-        <div class="card" style="background:var(--card2)">
-          <div style="font-weight:700;margin-bottom:6px">باقي الأقسام (مصاريف الفترة)</div>
-          <div id="otherCatsStats"></div>
-        </div>
-        <div class="card" style="background:var(--card2)">
-          <div style="font-weight:700;margin-bottom:6px">الرصيد الحالي حسب الوسيلة</div>
-          <div id="methodStats"></div>
-        </div>
-      </div>
-
-      <div class="card" style="background:var(--card2)">
-        <div style="font-weight:700;margin-bottom:6px">مقارنة الأقسام (يومي / أسبوعي / شهري)</div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>القسم</th>
-                <th>يومي</th>
-                <th>أسبوعي</th>
-                <th>شهري</th>
-                <th>حصة الشهر</th>
-              </tr>
-            </thead>
-            <tbody id="matrixBody"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="statsBox"></div>
     </section>
 
     <section id="tab-settings" class="card hidden">
       <div style="font-weight:700;margin-bottom:6px">الأرصدة الافتتاحية (ج.م)</div>
       <div class="row">
-        <div>
-          <label style="font-size:11px;color:var(--muted)">كاش</label>
-          <input id="openCash" type="number" step="0.01" />
-        </div>
-        <div>
-          <label style="font-size:11px;color:var(--muted)">فودافون كاش</label>
-          <input id="openVoda" type="number" step="0.01" />
-        </div>
-        <div>
-          <label style="font-size:11px;color:var(--muted)">ديبت</label>
-          <input id="openDebit" type="number" step="0.01" />
-        </div>
-        <div style="align-self:end">
-          <button type="button" id="saveOpeningBtn">حفظ الأرصدة</button>
-        </div>
+        <input id="openCash" type="number" step="0.01" placeholder="كاش" />
+        <input id="openVoda" type="number" step="0.01" placeholder="فودافون كاش" />
+        <input id="openDebit" type="number" step="0.01" placeholder="ديبت" />
+        <button type="button" id="saveOpeningBtn">حفظ الأرصدة</button>
       </div>
-      <div class="msg" id="openingMsg"></div>
 
       <hr style="border:0;border-top:1px solid var(--b);margin:12px 0" />
 
       <div style="font-weight:700;margin-bottom:6px">إضافة قسم رئيسي</div>
       <div class="row">
-        <input id="newCatInput" type="text" placeholder="اسم قسم رئيسي جديد (مثلاً: صحتي)" />
-        <button type="button" class="sec" id="addCatBtn">إضافة قسم رئيسي</button>
+        <input id="newCatInput" type="text" placeholder="مثال: البيت، المحل" />
+        <button type="button" class="sec" id="addCatBtn">إضافة رئيسي</button>
       </div>
 
-      <div style="font-weight:700;margin:12px 0 6px">إضافة قسم فرعي داخل قسم</div>
+      <div style="font-weight:700;margin:10px 0 6px">إضافة قسم فرعي داخل قسم</div>
       <div class="row">
-        <select id="subCatParent" aria-label="اختر القسم الرئيسي"></select>
-        <input id="newSubCatInput" type="text" placeholder="اسم فرعي (مثلاً: كهرباء، تموين، بضاعة)" />
-        <button type="button" class="sec" id="addSubCatBtn">إضافة فرعي</button>
+        <select id="subCatParent"></select>
+        <input id="newSubCatInput" type="text" placeholder="مثال: كهرباء، تموين، بضاعة" />
+        <button type="button" id="addSubCatBtn">إضافة فرعي</button>
       </div>
 
-      <div class="cat-manager" id="catTreeManager"></div>
-
-      <hr style="border:0;border-top:1px solid var(--b);margin:12px 0" />
-
-      <div class="actions-inline">
-        <button type="button" class="sec" id="exportCsvBtn">تصدير CSV</button>
-        <button type="button" class="sec" id="exportJsonBtn">نسخة احتياطية JSON</button>
-        <label class="tab" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0">
-          استيراد JSON
-          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
-        </label>
-        <button type="button" class="del" style="height:32px" id="resetAllBtn">مسح كل البيانات</button>
-      </div>
+      <div class="tree" id="catTree"></div>
     </section>
   </div>
 
   <script>
     window.addEventListener('DOMContentLoaded', function () {
-      const STORAGE_KEY = 'road_cashflow_compact_v4';
-      const LEGACY_KEY = 'road_cashflow_compact_v3';
+      const KEY = 'road_cashflow_compact_v5';
       const DEFAULT_TREE = {
-        'البيت': ['فواتير', 'تموين', 'صيانة', 'منظفات'],
-        'المحل': ['بضاعة', 'إيجار', 'كهرباء', 'صيانة'],
-        'انتقالات': ['مواصلات', 'أوبر/كريم'],
-        'السيارة': ['بنزين', 'غسيل', 'صيانة'],
-        'أكل وشرب': ['فطار', 'غدا', 'مشروبات']
+        'البيت': ['فواتير', 'تموين', 'صيانة'],
+        'المحل': ['بضاعة', 'إيجار', 'كهرباء'],
+        'السيارة': ['بنزين', 'غسيل']
       };
-      const METHOD_LABELS = { Cash: 'كاش', Voda: 'فودافون كاش', Debit: 'ديبت' };
-      const PERIOD_LABELS = { day: 'يومي', week: 'أسبوعي', month: 'شهري' };
+      const LABELS = { Cash: 'كاش', Voda: 'فودافون كاش', Debit: 'ديبت' };
+      let period = 'day';
 
-      let activePeriod = 'day';
-      const memoryFallback = {};
-
-      function readStorage() {
+      function load() {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_KEY);
+          const raw = localStorage.getItem(KEY) || localStorage.getItem('road_cashflow_compact_v4') || localStorage.getItem('road_cashflow_compact_v3');
           return raw ? JSON.parse(raw) : null;
-        } catch (_) {
-          return memoryFallback[STORAGE_KEY] || null;
-        }
+        } catch (_) { return null; }
       }
 
-      function writeStorage(data) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (_) {
-          memoryFallback[STORAGE_KEY] = data;
-        }
-      }
-
-      function normalizeTree(rawCategories) {
-        const tree = {};
-        if (rawCategories && !Array.isArray(rawCategories) && typeof rawCategories === 'object') {
-          Object.keys(rawCategories).forEach(function (k) {
-            const name = String(k || '').trim();
-            if (!name) return;
-            const subs = Array.isArray(rawCategories[k]) ? rawCategories[k].map(function (s) { return String(s || '').trim(); }).filter(Boolean) : [];
-            tree[name] = Array.from(new Set(subs));
-          });
-        } else if (Array.isArray(rawCategories) && rawCategories.length) {
-          rawCategories.forEach(function (k) {
-            const name = String(k || '').trim();
-            if (!name) return;
-            tree[name] = DEFAULT_TREE[name] ? DEFAULT_TREE[name].slice() : ['عام'];
-          });
-        }
-        if (!Object.keys(tree).length) {
-          Object.keys(DEFAULT_TREE).forEach(function (k) { tree[k] = DEFAULT_TREE[k].slice(); });
-        }
-        return tree;
-      }
-
-      const initial = readStorage() || {
-        opening: { Cash: 0, Voda: 0, Debit: 0 },
-        categories: DEFAULT_TREE,
-        items: []
-      };
-
+      const init = load() || {};
       let state = {
-        opening: {
-          Cash: Number(initial.opening && initial.opening.Cash) || 0,
-          Voda: Number(initial.opening && initial.opening.Voda) || 0,
-          Debit: Number(initial.opening && initial.opening.Debit) || 0
-        },
-        categories: normalizeTree(initial.categories),
-        items: Array.isArray(initial.items) ? initial.items.slice() : []
+        opening: { Cash: Number(init.opening && init.opening.Cash) || 0, Voda: Number(init.opening && init.opening.Voda) || 0, Debit: Number(init.opening && init.opening.Debit) || 0 },
+        categories: (init.categories && !Array.isArray(init.categories) && typeof init.categories === 'object') ? init.categories : JSON.parse(JSON.stringify(DEFAULT_TREE)),
+        items: Array.isArray(init.items) ? init.items : []
       };
 
-      function persist() { writeStorage(state); }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+      const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
-      function fmt(n) {
-        const num = Number(n) || 0;
-        return num.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
-      }
-
-      function fmtDateShort(d) {
-        try {
-          return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' });
-        } catch (_) {
-          return (d.getMonth() + 1) + '/' + d.getDate();
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
-        });
-      }
-
-      function getCatNames() {
-        return Object.keys(state.categories);
-      }
-
-      function ensureSubCatSelect() {
+      function syncSelects() {
+        const cats = Object.keys(state.categories);
         const catSel = document.getElementById('category');
         const subSel = document.getElementById('subCategory');
-        const prevCat = catSel.value;
-        const catNames = getCatNames();
-
-        catSel.innerHTML = catNames.map(function (c) {
-          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
-        }).join('');
-        if (catNames.indexOf(prevCat) !== -1) catSel.value = prevCat;
-
-        const activeCat = catSel.value || catNames[0];
-        const subs = state.categories[activeCat] || [];
-        const prevSub = subSel.value;
-        subSel.innerHTML = '<option value="">بدون فرعي (عام)</option>' + subs.map(function (s) {
-          return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
-        }).join('');
-        if (subs.indexOf(prevSub) !== -1) subSel.value = prevSub;
-      }
-
-      function renderCategoryControls() {
-        ensureSubCatSelect();
-
-        const filterCat = document.getElementById('filterCat');
-        const prevFilter = filterCat.value;
-        const catNames = getCatNames();
-        filterCat.innerHTML = '<option value="all">كل الأقسام</option>' + catNames.map(function (c) {
-          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
-        }).join('');
-        if (prevFilter === 'all' || catNames.indexOf(prevFilter) !== -1) filterCat.value = prevFilter;
-
         const parentSel = document.getElementById('subCatParent');
+        const prevCat = catSel.value;
         const prevParent = parentSel.value;
-        parentSel.innerHTML = catNames.map(function (c) {
-          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
-        }).join('');
-        if (catNames.indexOf(prevParent) !== -1) parentSel.value = prevParent;
 
-        document.getElementById('catTreeManager').innerHTML = catNames.map(function (cat) {
+        catSel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (cats.includes(prevCat)) catSel.value = prevCat;
+
+        parentSel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (cats.includes(prevParent)) parentSel.value = prevParent;
+
+        const active = catSel.value || cats[0] || '';
+        const subs = state.categories[active] || [];
+        subSel.innerHTML = `<option value="">بدون فرعي</option>` + subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      }
+
+      function renderTree() {
+        const cats = Object.keys(state.categories);
+        document.getElementById('catTree').innerHTML = cats.map(cat => {
           const subs = state.categories[cat] || [];
-          return '<div class="cat-box">' +
-            '<div class="cat-box-head">' +
-              '<span>' + escapeHtml(cat) + '</span>' +
-              (catNames.length > 1 ? '<button type="button" class="del" data-del-cat="' + escapeHtml(cat) + '">حذف القسم</button>' : '') +
-            '</div>' +
-            '<div class="chips">' +
-              (subs.length ? subs.map(function (sub) {
-                return '<span class="chip">' + escapeHtml(sub) + ' <button type="button" data-del-sub-cat="' + escapeHtml(cat) + '" data-del-sub="' + escapeHtml(sub) + '">×</button></span>';
-              }).join('') : '<span style="color:var(--muted);font-size:11px">لا توجد أقسام فرعية</span>') +
-            '</div>' +
-          '</div>';
+          return `<div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${esc(cat)}</strong>
+              ${cats.length > 1 ? `<button type="button" class="del" data-del-cat="${esc(cat)}">حذف</button>` : ''}
+            </div>
+            <div class="chips">
+              ${subs.map(s => `<span class="chip">${esc(s)} <button type="button" data-del-sub-cat="${esc(cat)}" data-del-sub="${esc(s)}">×</button></span>`).join('') || '<small style="color:var(--muted)">لا يوجد فروع</small>'}
+            </div>
+          </div>`;
         }).join('');
-      }
-
-      function getPeriodBounds(period, now) {
-        const d = now || new Date();
-        const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-        const msDay = 86400000;
-        if (period === 'week') {
-          const start = new Date(startOfDay.getTime() - 6 * msDay);
-          const prevEnd = start;
-          const prevStart = new Date(prevEnd.getTime() - 7 * msDay);
-          return { start: start, end: new Date(startOfDay.getTime() + msDay), prevStart: prevStart, prevEnd: prevEnd, label: fmtDateShort(start) + ' - ' + fmtDateShort(d) };
-        }
-        if (period === 'month') {
-          const start = new Date(d.getFullYear(), d.getMonth(), 1);
-          const end = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-          const prevStart = new Date(d.getFullYear(), d.getMonth() - 1, 1);
-          return { start: start, end: end, prevStart: prevStart, prevEnd: start, label: (d.getMonth() + 1) + '/' + d.getFullYear() };
-        }
-        return { start: startOfDay, end: new Date(startOfDay.getTime() + msDay), prevStart: new Date(startOfDay.getTime() - msDay), prevEnd: startOfDay, label: fmtDateShort(d) };
-      }
-
-      function sumRange(start, end) {
-        let income = 0, expense = 0;
-        const byCatOut = {}, byCatIn = {}, bySubOut = {};
-        const startMs = start.getTime();
-        const endMs = end.getTime();
-        for (let i = 0; i < state.items.length; i++) {
-          const it = state.items[i];
-          const t = Date.parse(it && it.ts ? it.ts : '');
-          if (!isFinite(t) || t < startMs || t >= endMs) continue;
-          const amt = Number(it.amount) || 0;
-          const cat = it.category || 'عام';
-          const sub = it.subCategory || 'عام';
-          if (it.type === 'in') {
-            income += amt;
-            byCatIn[cat] = (byCatIn[cat] || 0) + amt;
-          } else {
-            expense += amt;
-            byCatOut[cat] = (byCatOut[cat] || 0) + amt;
-            if (!bySubOut[cat]) bySubOut[cat] = {};
-            bySubOut[cat][sub] = (bySubOut[cat][sub] || 0) + amt;
-          }
-        }
-        return { income: income, expense: expense, net: income - expense, byCatOut: byCatOut, byCatIn: byCatIn, bySubOut: bySubOut };
-      }
-
-      function computeBalances() {
-        const current = { Cash: state.opening.Cash || 0, Voda: state.opening.Voda || 0, Debit: state.opening.Debit || 0 };
-        for (let i = 0; i < state.items.length; i++) {
-          const it = state.items[i];
-          const amt = Number(it.amount) || 0;
-          current[it.method] = (current[it.method] || 0) + (it.type === 'in' ? amt : -amt);
-        }
-        return { current: current, totalBalance: (current.Cash || 0) + (current.Voda || 0) + (current.Debit || 0) };
       }
 
       function renderBalances() {
-        const bal = computeBalances();
-        const cards = [
-          { label: 'الإجمالي الحالي', val: bal.totalBalance },
-          { label: 'كاش', val: bal.current.Cash || 0 },
-          { label: 'فودافون كاش', val: bal.current.Voda || 0 },
-          { label: 'ديبت', val: bal.current.Debit || 0 }
-        ];
-        document.getElementById('balancesBar').innerHTML = cards.map(function (c) {
-          return '<div class="bal"><small>' + c.label + '</small><strong class="' + (c.val >= 0 ? 'in' : 'out') + '">' + fmt(c.val) + '</strong></div>';
-        }).join('');
+        const cur = { Cash: state.opening.Cash, Voda: state.opening.Voda, Debit: state.opening.Debit };
+        state.items.forEach(it => { cur[it.method] = (cur[it.method] || 0) + (it.type === 'in' ? it.amount : -it.amount); });
+        const total = cur.Cash + cur.Voda + cur.Debit;
+        document.getElementById('balancesBar').innerHTML = [
+          ['الإجمالي', total], ['كاش', cur.Cash], ['فودافون كاش', cur.Voda], ['ديبت', cur.Debit]
+        ].map(([l, v]) => `<div class="bal"><small>${l}</small><strong class="${v>=0?'in':'out'}">${fmt(v)}</strong></div>`).join('');
       }
 
-      function renderTransactions() {
-        const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        const fType = document.getElementById('filterType').value;
-        const fMethod = document.getElementById('filterMethod').value;
-        const fCat = document.getElementById('filterCat').value;
-
-        const filtered = state.items.filter(function (it) {
-          if (fType !== 'all' && it.type !== fType) return false;
-          if (fMethod !== 'all' && it.method !== fMethod) return false;
-          if (fCat !== 'all' && (it.category || '') !== fCat) return false;
-          if (q) {
-            const hay = ((it.category || '') + ' ' + (it.subCategory || '') + ' ' + (it.note || '') + ' ' + (METHOD_LABELS[it.method] || '')).toLowerCase();
-            if (hay.indexOf(q) === -1) return false;
-          }
-          return true;
-        });
-
-        const tbody = document.getElementById('txBody');
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="empty">لا توجد حركات مطابقة.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = filtered.map(function (it) {
-          let timeStr = '-';
-          try {
-            if (it.ts) timeStr = new Date(it.ts).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
-          } catch (_) {}
-          const catText = escapeHtml(it.category || '') + (it.subCategory ? ' <span style="color:var(--muted)">/ ' + escapeHtml(it.subCategory) + '</span>' : '');
-          return '<tr>' +
-            '<td class="' + it.type + '">' + (it.type === 'in' ? 'دخل' : 'مصروف') + '</td>' +
-            '<td>' + catText + '</td>' +
-            '<td>' + (METHOD_LABELS[it.method] || it.method) + '</td>' +
-            '<td class="' + it.type + '">' + (it.type === 'in' ? '+' : '-') + fmt(it.amount) + '</td>' +
-            '<td class="note-col" title="' + escapeHtml(it.note || '') + '">' + escapeHtml(it.note || '-') + '</td>' +
-            '<td style="color:var(--muted)">' + escapeHtml(timeStr) + '</td>' +
-            '<td><button type="button" class="del" data-del-tx="' + escapeHtml(it.id) + '">حذف</button></td>' +
-          '</tr>';
-        }).join('');
+      function renderTx() {
+        document.getElementById('txBody').innerHTML = state.items.length ? state.items.map(it => `
+          <tr>
+            <td class="${it.type}">${it.type === 'in' ? 'دخل' : 'مصروف'}</td>
+            <td>${esc(it.category)}${it.subCategory ? ' / ' + esc(it.subCategory) : ''}</td>
+            <td>${LABELS[it.method] || it.method}</td>
+            <td class="${it.type}">${it.type === 'in' ? '+' : '-'}${fmt(it.amount)}</td>
+            <td>${esc(it.note || '-')}</td>
+            <td><button type="button" class="del" data-del-tx="${it.id}">حذف</button></td>
+          </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">لا توجد حركات</td></tr>';
       }
 
       function renderStats() {
-        try {
-          const now = new Date();
-          const b = getPeriodBounds(activePeriod, now);
-          const cur = sumRange(b.start, b.end);
-          const prev = sumRange(b.prevStart, b.prevEnd);
-          const dayS = sumRange(getPeriodBounds('day', now).start, getPeriodBounds('day', now).end);
-          const weekS = sumRange(getPeriodBounds('week', now).start, getPeriodBounds('week', now).end);
-          const monthS = sumRange(getPeriodBounds('month', now).start, getPeriodBounds('month', now).end);
-
-          document.getElementById('periodRangeLabel').textContent = PERIOD_LABELS[activePeriod] + ': ' + b.label;
-
-          const diffNet = cur.net - prev.net;
-          const catEntries = Object.keys(cur.byCatOut).map(function (k) { return [k, cur.byCatOut[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-          const topCat = catEntries[0];
-          const daysElapsed = activePeriod === 'day' ? 1 : activePeriod === 'week' ? 7 : Math.max(1, now.getDate());
-          const burnRate = cur.expense / daysElapsed;
-
-          const insight = [
-            'مقارنة بالفترة السابقة: الصافي ' + (diffNet >= 0 ? 'أفضل' : 'أقل') + ' بـ <strong>' + fmt(Math.abs(diffNet)) + '</strong>.',
-            'متوسط الصرف اليومي: <strong>' + fmt(burnRate) + '</strong>.'
-          ];
-          if (topCat) insight.push('أعلى قسم صرفاً: <strong>' + escapeHtml(topCat[0]) + '</strong> (' + fmt(topCat[1]) + ').');
-          document.getElementById('smartInsight').innerHTML = insight.join(' ');
-
-          document.getElementById('periodKpis').innerHTML =
-            '<div class="kpi"><small>دخل (' + PERIOD_LABELS[activePeriod] + ')</small><strong class="in">+' + fmt(cur.income) + '</strong><em>السابق: ' + fmt(prev.income) + '</em></div>' +
-            '<div class="kpi"><small>مصروف (' + PERIOD_LABELS[activePeriod] + ')</small><strong class="out">-' + fmt(cur.expense) + '</strong><em>السابق: ' + fmt(prev.expense) + '</em></div>' +
-            '<div class="kpi"><small>صافي (' + PERIOD_LABELS[activePeriod] + ')</small><strong class="' + (cur.net >= 0 ? 'in' : 'out') + '">' + fmt(cur.net) + '</strong><em>السابق: ' + fmt(prev.net) + '</em></div>' +
-            '<div class="kpi"><small>معدل الصرف / يوم</small><strong class="warn-txt">' + fmt(burnRate) + '</strong><em>على مدار ' + daysElapsed + ' يوم</em></div>';
-
-          const coreCats = ['البيت', 'المحل'];
-          document.getElementById('coreSplitGrid').innerHTML = coreCats.map(function (cat) {
-            const outVal = cur.byCatOut[cat] || 0;
-            const inVal = cur.byCatIn[cat] || 0;
-            const netVal = inVal - outVal;
-            const ratio = inVal > 0 ? Math.min(100, Math.round((outVal / inVal) * 100)) : (outVal > 0 ? 100 : 0);
-            const barClass = inVal > 0 && outVal > inVal ? 'out' : (ratio >= 75 ? 'warn' : '');
-            const subMap = cur.bySubOut[cat] || {};
-            const subRows = Object.keys(subMap).sort(function (a, b) { return subMap[b] - subMap[a]; }).map(function (s) {
-              return '<div class="sub-item"><span>• ' + escapeHtml(s) + '</span><span class="out">' + fmt(subMap[s]) + '</span></div>';
-            }).join('');
-            return '<div class="focus-box">' +
-              '<div class="focus-head"><span>قسم ' + escapeHtml(cat) + '</span><span class="badge">' + PERIOD_LABELS[activePeriod] + '</span></div>' +
-              '<div class="bar-head"><span>مصروف: <strong class="out">' + fmt(outVal) + '</strong></span><span>دخل: <strong class="in">' + fmt(inVal) + '</strong></span></div>' +
-              '<div class="bar-bg" style="margin:5px 0"><div class="bar-fill ' + barClass + '" style="width:' + ratio + '%"></div></div>' +
-              '<div class="bar-head" style="color:var(--muted)"><span>الصافي: <strong class="' + (netVal >= 0 ? 'in' : 'out') + '">' + fmt(netVal) + '</strong></span><span>نسبة الصرف: ' + (inVal > 0 ? ratio + '%' : 'بدون دخل') + '</span></div>' +
-              '<div class="sub-list">' + (subRows || '<div class="sub-item"><span>لا توجد مصاريف فرعية في الفترة</span><span>0 ج.م</span></div>') + '</div>' +
-            '</div>';
-          }).join('');
-
-          const catNames = getCatNames();
-          const allCats = Array.from(new Set(catNames.concat(Object.keys(cur.byCatOut))));
-          const otherEntries = allCats.filter(function (c) { return coreCats.indexOf(c) === -1; })
-            .map(function (c) { return [c, cur.byCatOut[c] || 0]; })
-            .sort(function (a, b) { return b[1] - a[1]; });
-          const maxOther = Math.max.apply(null, [1].concat(otherEntries.map(function (e) { return e[1]; })));
-          document.getElementById('otherCatsStats').innerHTML = otherEntries.length
-            ? otherEntries.map(function (e) {
-                return '<div class="bar-row"><div class="bar-head"><span>' + escapeHtml(e[0]) + '</span><span>' + fmt(e[1]) + '</span></div><div class="bar-bg"><div class="bar-fill out" style="width:' + Math.min(100, (e[1] / maxOther) * 100) + '%"></div></div></div>';
-              }).join('')
-            : '<div style="color:var(--muted)">لا توجد أقسام إضافية.</div>';
-
-          const current = computeBalances().current;
-          const vals = ['Cash', 'Voda', 'Debit'].map(function (m) { return Math.abs(current[m] || 0); });
-          const maxBal = Math.max.apply(null, [1].concat(vals));
-          document.getElementById('methodStats').innerHTML = ['Cash', 'Voda', 'Debit'].map(function (m) {
-            const val = current[m] || 0;
-            return '<div class="bar-row"><div class="bar-head"><span>' + METHOD_LABELS[m] + '</span><strong class="' + (val >= 0 ? 'in' : 'out') + '">' + fmt(val) + '</strong></div><div class="bar-bg"><div class="bar-fill ' + (val < 0 ? 'out' : '') + '" style="width:' + Math.min(100, (Math.abs(val) / maxBal) * 100) + '%"></div></div></div>';
-          }).join('');
-
-          const matrixCats = Array.from(new Set(coreCats.concat(catNames, Object.keys(dayS.byCatOut), Object.keys(weekS.byCatOut), Object.keys(monthS.byCatOut))));
-          document.getElementById('matrixBody').innerHTML = matrixCats.map(function (cat) {
-            const dVal = dayS.byCatOut[cat] || 0;
-            const wVal = weekS.byCatOut[cat] || 0;
-            const mVal = monthS.byCatOut[cat] || 0;
-            const share = monthS.expense > 0 ? Math.round((mVal / monthS.expense) * 100) : 0;
-            const isCore = coreCats.indexOf(cat) !== -1;
-            return '<tr>' +
-              '<td><strong>' + escapeHtml(cat) + '</strong>' + (isCore ? ' <span class="badge">أساسي</span>' : '') + '</td>' +
-              '<td class="out">' + fmt(dVal) + '</td>' +
-              '<td class="out">' + fmt(wVal) + '</td>' +
-              '<td class="out">' + fmt(mVal) + '</td>' +
-              '<td style="color:var(--muted)">' + share + '%</td>' +
-            '</tr>';
-          }).join('');
-        } catch (err) {
-          document.getElementById('smartInsight').textContent = 'تعذر عرض بعض الإحصائيات: ' + (err && err.message ? err.message : '');
-        }
-      }
-
-      function syncOpeningInputs() {
-        document.getElementById('openCash').value = state.opening.Cash;
-        document.getElementById('openVoda').value = state.opening.Voda;
-        document.getElementById('openDebit').value = state.opening.Debit;
+        const now = new Date();
+        const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const minTs = period === 'day' ? startDay : period === 'week' ? startDay - 6 * 86400000 : new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const byCat = {};
+        let outSum = 0, inSum = 0;
+        state.items.forEach(it => {
+          const t = Date.parse(it.ts || 0);
+          if (t < minTs) return;
+          if (it.type === 'in') inSum += it.amount;
+          else {
+            outSum += it.amount;
+            byCat[it.category] = byCat[it.category] || { total: 0, subs: {} };
+            byCat[it.category].total += it.amount;
+            const sub = it.subCategory || 'عام';
+            byCat[it.category].subs[sub] = (byCat[it.category].subs[sub] || 0) + it.amount;
+          }
+        });
+        const rows = Object.keys(byCat).map(cat => {
+          const subs = Object.entries(byCat[cat].subs).map(([s, v]) => `${esc(s)}: ${fmt(v)}`).join(' | ');
+          return `<div class="box" style="margin-bottom:6px"><strong>${esc(cat)}: <span class="out">${fmt(byCat[cat].total)}</span></strong><div style="color:var(--muted);font-size:11px;margin-top:4px">${subs}</div></div>`;
+        }).join('');
+        document.getElementById('statsBox').innerHTML = `<div style="margin-bottom:8px">دخل: <strong class="in">${fmt(inSum)}</strong> | مصروف: <strong class="out">${fmt(outSum)}</strong></div>${rows || '<div style="color:var(--muted)">لا توجد مصاريف في الفترة</div>'}`;
       }
 
       function renderAll() {
-        renderBalances();
-        renderCategoryControls();
-        renderTransactions();
-        renderStats();
-        syncOpeningInputs();
+        document.getElementById('openCash').value = state.opening.Cash;
+        document.getElementById('openVoda').value = state.opening.Voda;
+        document.getElementById('openDebit').value = state.opening.Debit;
+        syncSelects(); renderTree(); renderBalances(); renderTx(); renderStats();
       }
 
-      document.querySelectorAll('.tab[data-tab]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const tab = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab[data-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-          document.getElementById('tab-tx').classList.toggle('hidden', tab !== 'tx');
-          document.getElementById('tab-stats').classList.toggle('hidden', tab !== 'stats');
-          document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
-          if (tab === 'stats') renderStats();
+      document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        ['tx','stats','settings'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== t));
+      }));
+
+      document.querySelectorAll('[data-period]').forEach(btn => btn.addEventListener('click', () => { period = btn.dataset.period; renderStats(); }));
+      document.getElementById('category').addEventListener('change', syncSelects);
+
+      document.getElementById('txForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('amount').value);
+        if (!amt || amt <= 0) return;
+        state.items.unshift({
+          id: 't_' + Date.now(),
+          type: document.getElementById('type').value,
+          amount: amt,
+          method: document.getElementById('method').value,
+          category: document.getElementById('category').value,
+          subCategory: document.getElementById('subCategory').value,
+          note: document.getElementById('note').value.trim(),
+          ts: new Date().toISOString()
         });
+        document.getElementById('amount').value = '';
+        document.getElementById('note').value = '';
+        save(); renderAll();
       });
 
-      document.querySelectorAll('.seg-btn[data-period]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activePeriod = btn.getAttribute('data-period');
-          document.querySelectorAll('.seg-btn[data-period]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-          renderStats();
-        });
+      document.getElementById('txBody').addEventListener('click', e => {
+        const b = e.target.closest('[data-del-tx]');
+        if (!b) return;
+        state.items = state.items.filter(x => x.id !== b.dataset.delTx);
+        save(); renderAll();
       });
 
-      document.get
+      document.getElementById('saveOpeningBtn').addEventListener('click', () => {
+        state.opening = { Cash: Number(openCash.value)||0, Voda: Number(openVoda.value)||0, Debit: Number(openDebit.value)||0 };
+        save(); renderAll();
+      });
+
+      document.getElementById('addCatBtn').addEventListener('click', () => {
+        const name = newCatInput.value.trim();
+        if (!name) return;
+        if (!state.categories[name]) state.categories[name] = [];
+        newCatInput.value = '';
+        save(); renderAll();
+      });
+
+      document.getElementById('addSubCatBtn').addEventListener('click', () => {
+        const parent = subCatParent.value;
+        const sub = newSubCatInput.value.trim();
+        if (!parent || !sub) return;
+        state.categories[parent] = state.categories[parent] || [];
+        if (!state.categories[parent].includes(sub)) state.categories[parent].push(sub);
+        newSubCatInput.value = '';
+        save(); renderAll();
+      });
+
+      document.getElementById('catTree').addEventListener('click', e => {
+        const dc = e.target.closest('[data-del-cat]');
+        if (dc && Object.keys(state.categories).length > 1) { delete state.categories[dc.dataset.delCat]; save(); renderAll(); return; }
+        const ds = e.target.closest('[data-del-sub]');
+        if (ds) {
+          const c = ds.dataset.delSubCat;
+          state.categories[c] = (state.categories[c] || []).filter(s => s !== ds.dataset.delSub);
+          save(); renderAll();
+        }
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
